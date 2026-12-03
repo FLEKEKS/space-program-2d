@@ -62,3 +62,47 @@ body{background:#171a1d;color:var(--text)}
 #gameApp:fullscreen .mobileDock{position:fixed}
 #shipCanvas{display:block;width:100%;height:100%;min-height:300px}
 @media(max-width:520px){.fullscreenBtn{min-width:38px;padding:5px}}
+
+/* Landscape full-screen tactical mode */
+#gameApp:fullscreen{height:100dvh;width:100vw;overflow:auto}
+#gameApp:fullscreen .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.8fr);gap:10px;padding:10px 12px}
+#gameApp:fullscreen .viewPanel{min-width:0}
+#gameApp:fullscreen .shipViewport{height:calc(100dvh - 205px);min-height:260px;max-height:none}
+#gameApp:fullscreen .sideColumn{display:flex;flex-direction:column;gap:8px;min-width:0;overflow:auto;max-height:calc(100dvh - 205px)}
+#gameApp:fullscreen .infoPanel{order:0}
+#gameApp:fullscreen .crewPanel{order:1}
+#gameApp:fullscreen .selectedPanel{order:2}
+#gameApp:fullscreen .logPanel{order:3}
+#gameApp:fullscreen .buildPanel{margin:0 12px 10px}
+#gameApp:fullscreen .buildGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#gameApp:fullscreen .buildCard{min-height:82px}
+#gameApp:fullscreen .mobileDock{display:none}
+@media (orientation:landscape) and (max-width:900px){
+ body{padding-bottom:0}
+ .topbar{height:48px;padding:0 10px}
+ .resourceBar{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 10px}
+ .resource{padding:5px 8px}
+ .resource b{font-size:15px}
+ .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,.85fr);gap:8px;padding:0 8px 8px}
+ .viewPanel{min-width:0}
+ .shipViewport{height:calc(100dvh - 175px);min-height:220px}
+ .sideColumn{display:flex;flex-direction:column;gap:7px;min-width:0}
+ .infoPanel{order:0}.crewPanel{order:1}.selectedPanel{order:2}.logPanel{order:3}
+ .infoPanel h2{font-size:16px}.infoPanel p{font-size:11px}
+ .eventActions{flex-wrap:wrap}.eventActions button{font-size:10px;padding:7px}
+ .crewMember{padding:5px}
+ .buildPanel{margin:0 8px 8px;padding:8px}
+ .buildGrid{display:flex;overflow-x:auto}
+ .buildCard{flex:0 0 130px;min-height:75px}
+ .mobileDock{display:none}
+ footer{display:none}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .topbar{height:42px}
+ .shipViewport{height:calc(100dvh - 142px);min-height:180px}
+ .resourceBar{padding:4px 8px}
+ .resource span{font-size:7px}
+ .panelHeading{padding:8px 10px}
+ .shipStats{padding:5px}
+ .sideColumn .panel{padding:8px}
+}
