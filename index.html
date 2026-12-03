@@ -20,19 +20,19 @@
     <div class="resource"><span>🧬 ДАНІ</span><b id="data">0</b></div>
   </section>
   <main class="layout">
-    <section class="viewPanel panel">
+    <section class="viewPanel panel" id="shipPanel">
       <div class="panelHeading"><div><b>ОРБІТАЛЬНИЙ КОРАБЕЛЬ «ЖАБА-1»</b><small id="shipLevel">РІВЕНЬ 1 · 4 МОДУЛІ</small></div><span class="liveTag">● ОРБІТА</span></div>
       <div class="shipViewport"><canvas id="shipCanvas" aria-label="Вигляд корабля зверху"></canvas><div class="canvasHint">Екіпаж самостійно працює та переходить між відсіками</div></div>
       <div class="shipStats"><div><span>ЕКІПАЖ</span><b id="crewCount">2 / 6</b></div><div><span>ЖИТЛОВІ МІСЦЯ</span><b id="bedsCount">6</b></div><div><span>МІЦНІСТЬ</span><b id="hullCount">100%</b></div></div>
     </section>
     <aside class="sideColumn">
       <section class="panel infoPanel"><div class="sectionTitle">📡 ЦЕНТР КЕРУВАННЯ</div><h2 id="eventTitle">Тихий космос</h2><p id="eventText">Після аварії експедиційного корабля ти очолюєш маленький рятувальний корабель. Знайди людей, розширюй базу та побудуй новий дім серед зірок.</p><div class="eventActions"><button id="exploreBtn" class="primaryBtn">🔭 Дослідити сектор</button><button id="eventBtn" class="secondaryBtn">Пропустити час · 1 день</button></div></section>
-      <section class="panel crewPanel"><div class="sectionTitle">👩‍🚀 ЖИВИЙ ЕКІПАЖ</div><div id="crewList" class="crewList"></div></section>
+      <section class="panel crewPanel" id="crewPanel"><div class="sectionTitle">👩‍🚀 ЖИВИЙ ЕКІПАЖ</div><div id="crewList" class="crewList"></div></section>
       <section class="panel selectedPanel"><div class="sectionTitle">🔎 МОДУЛЬ</div><h3 id="selectedName">Командний місток</h3><p id="selectedDesc">Керує кораблем і дає змогу проводити експедиції.</p><div class="selectedMeta" id="selectedMeta">Основний модуль</div></section>
-      <section class="panel logPanel"><div class="sectionTitle">📜 ЖУРНАЛ ЕКІПАЖУ</div><div id="log" class="logList" aria-live="polite"><p>День 1: експедиція починається.</p></div></section>
+      <section class="panel logPanel" id="logPanel"><div class="sectionTitle">📜 ЖУРНАЛ ЕКІПАЖУ</div><div id="log" class="logList" aria-live="polite"><p>День 1: експедиція починається.</p></div></section>
     </aside>
   </main>
-  <section class="panel buildPanel">
+  <section class="panel buildPanel" id="buildPanel">
     <div class="buildHeader"><div><b>РОЗШИРЕННЯ КОРАБЛЯ</b><small>Будуй нові відсіки та розвивай свою космічну базу</small></div><span id="buildHint">Вибери модуль</span></div>
     <div class="buildGrid">
       <button class="buildCard" data-module="habitat"><span class="moduleIcon">🛏️</span><b>Житловий блок</b><small>+4 місця для екіпажу</small><em>🔩 35 · ⚡ 15</em></button>
@@ -43,6 +43,7 @@
       <button class="buildCard" data-module="hangar"><span class="moduleIcon">🛸</span><b>Ангар</b><small>Відкриває далекі експедиції</small><em>🔩 55 · ⚡ 30</em></button>
     </div>
   </section>
+  <nav class="mobileDock" aria-label="Швидка навігація"><a href="#shipPanel"><span>⌂</span>Корабель</a><a href="#crewPanel"><span>♙</span>Екіпаж</a><a href="#buildPanel"><span>＋</span>Будувати</a><a href="#logPanel"><span>▤</span>Журнал</a></nav>
   <footer><span>FROG SWAMP STUDIOS</span><span>МАЛЕНЬКИЙ КОРАБЕЛЬ · ВЕЛИКИЙ ВСЕСВІТ</span></footer>
 </div>
 <div id="toast" class="toast" role="status"></div>
