@@ -14,7 +14,8 @@ const fresh=()=>({day:1,resources:{energy:120,metal:100,food:80,data:0},crew:[
 {id:1,name:'Міра',role:'Капітан',species:'Людина',health:100,mood:82,rest:88,hunger:15,room:'bridge',target:'bridge',work:0},
 {id:2,name:'Остап',role:'Інженер',species:'Людина',health:100,mood:76,rest:92,hunger:12,room:'reactor',target:'reactor',work:0}
 ],modules:['bridge','habitat','greenhouse','reactor'],hull:100,discovered:0,log:['Експедиція починається.','Міра та Остап перевірили системи корабля.']});
-let state,selected='bridge',lastFrame=0,elapsed=0,moveTimer=0,toastTimer;\nconst view={x:0,y:0,zoom:1};let drag=null,pointers=new Map(),pinchStart=null;
+let state,selected='bridge',lastFrame=0,elapsed=0,moveTimer=0,toastTimer;
+const view={x:0,y:0,zoom:1};let drag=null,pointers=new Map(),pinchStart=null;
 const counts=()=>state.modules.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{});
 const capacity=()=>2+(counts().habitat||0)*4;
 const afford=c=>Object.entries(c).every(([k,v])=>state.resources[k]>=v);
@@ -45,7 +46,8 @@ function draw(){
  canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
  let seed=37;const rand=()=>((seed=seed*9301+49297)%233280)/233280;
  for(let i=0;i<95;i++){ctx.globalAlpha=.25+rand()*.55;ctx.fillStyle='#d8e8ff';ctx.fillRect(rand()*r.width,rand()*r.height,1,1);}ctx.globalAlpha=1;
- ctx.setTransform(dpr*view.zoom,0,0,dpr*view.zoom,dpr*view.x,dpr*view.y);\n const ps=positions(),cell=Math.min(74,(r.width-28)/3.6,(r.height-35)/3.4),bridge=ps.find(p=>p.type==='bridge');
+ ctx.setTransform(dpr*view.zoom,0,0,dpr*view.zoom,dpr*view.x,dpr*view.y);
+ const ps=positions(),cell=Math.min(74,(r.width-28)/3.6,(r.height-35)/3.4),bridge=ps.find(p=>p.type==='bridge');
  // Visible ship hull surrounding the rooms: pointed bow, reinforced sides and engine stern.
  const minX=Math.min(...ps.map(p=>p.x))-cell*.67,maxX=Math.max(...ps.map(p=>p.x))+cell*.67;
  const minY=Math.min(...ps.map(p=>p.y))-cell*.72,maxY=Math.max(...ps.map(p=>p.y))+cell*.78;
