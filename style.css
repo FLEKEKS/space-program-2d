@@ -41,3 +41,12 @@ body{background:#171a1d;color:var(--text)}
  .shipViewport{height:calc(100vh - 300px);min-height:430px;max-height:760px}
  .buildGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+.shipViewport{position:relative;overflow:hidden;touch-action:none}
+#shipCanvas{touch-action:none;cursor:grab}
+#shipCanvas:active{cursor:grabbing}
+.mapControls{position:absolute;z-index:3;top:10px;right:10px;display:flex;align-items:center;gap:5px;padding:5px;background:#101820dd;border:1px solid #75868b;border-radius:6px}
+.mapControls button{width:36px;height:36px;border:1px solid #829397;border-radius:4px;background:#34434a;color:#f0f1e9;font-size:22px;font-weight:700}
+.mapControls button:active{background:#647d63}
+.mapControls span{max-width:125px;color:#e1e5dc;font-size:10px;line-height:1.2;padding:0 4px}
+@media(max-width:520px){.mapControls span{display:none}.mapControls button{width:34px;height:34px}}
