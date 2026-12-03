@@ -14,7 +14,7 @@ const fresh=()=>({day:1,resources:{energy:120,metal:100,food:80,data:0},crew:[
 {id:1,name:'Міра',role:'Капітан',species:'Людина',health:100,mood:82,rest:88,hunger:15,room:'bridge',target:'bridge',work:0},
 {id:2,name:'Остап',role:'Інженер',species:'Людина',health:100,mood:76,rest:92,hunger:12,room:'reactor',target:'reactor',work:0}
 ],modules:['bridge','habitat','greenhouse','reactor'],hull:100,discovered:0,log:['Експедиція починається.','Міра та Остап перевірили системи корабля.']});
-let state,selected='bridge',lastFrame=0,elapsed=0,toastTimer;
+let state,selected='bridge',lastFrame=0,elapsed=0,moveTimer=0,toastTimer;
 const counts=()=>state.modules.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{});
 const capacity=()=>2+(counts().habitat||0)*4;
 const afford=c=>Object.entries(c).every(([k,v])=>state.resources[k]>=v);
@@ -53,7 +53,7 @@ function draw(){
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function moveCrew(){const available=state.modules;state.crew.forEach(c=>{if(c.walk>0){c.walk=Math.max(0,c.walk-.018);if(!c.walk)c.room=c.target;return;}let choices=available.filter(x=>x!==c.room);if(!choices.length)return;let target;if(c.hunger>65&&available.includes('greenhouse'))target='greenhouse';else if(c.rest<30&&available.includes('habitat'))target='habitat';else if(c.role==='Інженер'&&available.includes('reactor'))target='reactor';else if(c.role==='Капітан')target='bridge';else target=choices[Math.floor(Math.random()*choices.length)];if(target!==c.room){c.target=target;c.walk=1;}});}
-function frame(ts){if(!lastFrame)lastFrame=ts;const dt=Math.min(.05,(ts-lastFrame)/1000);lastFrame=ts;elapsed+=dt;state.crew.forEach(c=>{if(c.walk>0)c.walk=Math.max(0,c.walk-dt*.65);if(c.walk===0)c.room=c.target;});draw();requestAnimationFrame(frame);}
+function frame(ts){if(!lastFrame)lastFrame=ts;const dt=Math.min(.05,(ts-lastFrame)/1000);lastFrame=ts;elapsed+=dt;moveTimer+=dt;if(moveTimer>4.5){moveCrew();moveTimer=0;}state.crew.forEach(c=>{if(c.walk>0)c.walk=Math.max(0,c.walk-dt*.65);if(c.walk===0)c.room=c.target;});draw();requestAnimationFrame(frame);}
 function build(type){const d=defs[type];if(!afford(d.cost)){toast('Не вистачає ресурсів.');return;}if(state.modules.length>=18){toast('Досягнуто межі модулів цієї версії.');return;}pay(d.cost);state.modules.push(type);selected=type;log('збудовано модуль «'+d.name+'».');toast(d.name+' додано!');render();save(false);}
 function nextDay(){
  state.day++;const n=counts();state.resources.energy=Math.min(999,state.resources.energy+8+(n.reactor||0)*18);state.resources.food=Math.min(999,Math.max(0,state.resources.food-state.crew.length*2)+(n.greenhouse||0)*12);state.resources.metal=Math.min(999,state.resources.metal+5);state.resources.data=Math.min(999,state.resources.data+(n.lab||0)*4);
