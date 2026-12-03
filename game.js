@@ -14,7 +14,7 @@ const fresh=()=>({day:1,resources:{energy:120,metal:100,food:80,data:0},crew:[
 {id:1,name:'Міра',role:'Капітан',species:'Людина',health:100,mood:82,rest:88,hunger:15,room:'bridge',target:'bridge',work:0},
 {id:2,name:'Остап',role:'Інженер',species:'Людина',health:100,mood:76,rest:92,hunger:12,room:'reactor',target:'reactor',work:0}
 ],modules:['bridge','habitat','greenhouse','reactor'],hull:100,discovered:0,log:['Експедиція починається.','Міра та Остап перевірили системи корабля.']});
-let state,selected='bridge',lastFrame=0,elapsed=0,moveTimer=0,toastTimer;
+let state,selected='bridge',lastFrame=0,elapsed=0,moveTimer=0,toastTimer;\nconst view={x:0,y:0,zoom:1};let drag=null,pointers=new Map(),pinchStart=null;
 const counts=()=>state.modules.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{});
 const capacity=()=>2+(counts().habitat||0)*4;
 const afford=c=>Object.entries(c).every(([k,v])=>state.resources[k]>=v);
@@ -45,7 +45,7 @@ function draw(){
  canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
  let seed=37;const rand=()=>((seed=seed*9301+49297)%233280)/233280;
  for(let i=0;i<95;i++){ctx.globalAlpha=.25+rand()*.55;ctx.fillStyle='#d8e8ff';ctx.fillRect(rand()*r.width,rand()*r.height,1,1);}ctx.globalAlpha=1;
- const ps=positions(),cell=Math.min(74,(r.width-28)/3.6,(r.height-35)/3.4),bridge=ps.find(p=>p.type==='bridge');
+ ctx.setTransform(dpr*view.zoom,0,0,dpr*view.zoom,dpr*view.x,dpr*view.y);\n const ps=positions(),cell=Math.min(74,(r.width-28)/3.6,(r.height-35)/3.4),bridge=ps.find(p=>p.type==='bridge');
  // Visible ship hull surrounding the rooms: pointed bow, reinforced sides and engine stern.
  const minX=Math.min(...ps.map(p=>p.x))-cell*.67,maxX=Math.max(...ps.map(p=>p.x))+cell*.67;
  const minY=Math.min(...ps.map(p=>p.y))-cell*.72,maxY=Math.max(...ps.map(p=>p.y))+cell*.78;
@@ -87,7 +87,15 @@ function save(show=true){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state)
 function load(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&v.resources&&Array.isArray(v.modules)&&Array.isArray(v.crew)){state=v;normalize();return state;}}catch(e){}return fresh();}
 function reset(){if(!confirm('Почати нову гру? Поточний прогрес буде замінено.'))return;state=fresh();selected='bridge';$('eventTitle').textContent='Тихий космос';$('eventText').textContent='Після аварії експедиційного корабля ти очолюєш маленький рятувальний корабель. Знайди людей, розширюй базу та побудуй новий дім серед зірок.';render();save(false);}
 document.querySelectorAll('.buildCard').forEach(b=>b.addEventListener('click',()=>build(b.dataset.module)));
-canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),ps=positions();let best=null,dist=Infinity;ps.forEach(p=>{const d=Math.hypot(e.clientX-r.left-p.x,e.clientY-r.top-p.y);if(d<dist){dist=d;best=p;}});if(best&&dist<42){selected=best.type;render();}});
+function zoomAt(factor,cx,cy){const old=view.zoom,next=Math.max(.55,Math.min(2.5,old*factor));const wx=(cx-view.x)/old,wy=(cy-view.y)/old;view.zoom=next;view.x=cx-wx*next;view.y=cy-wy*next;draw();}
+function resetView(){view.zoom=1;view.x=0;view.y=0;draw();}
+$('zoomIn').addEventListener('click',()=>{const r=canvas.getBoundingClientRect();zoomAt(1.2,r.width/2,r.height/2);});
+$('zoomOut').addEventListener('click',()=>{const r=canvas.getBoundingClientRect();zoomAt(1/1.2,r.width/2,r.height/2);});
+$('centerView').addEventListener('click',resetView);
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};else if(pointers.size===2){const a=[...pointers.values()];pinchStart={distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),zoom:view.zoom};drag=null;}});
+canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=canvas.getBoundingClientRect();if(pointers.size===2&&pinchStart){const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),midX=(a[0].x+a[1].x)/2-r.left,midY=(a[0].y+a[1].y)/2-r.top;zoomAt(dist/pinchStart.distance,midX,midY);pinchStart.distance=dist;pinchStart.zoom=view.zoom;return;}if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)drag.moved=true;view.x+=dx;view.y+=dy;drag.lastX=e.clientX;drag.lastY=e.clientY;draw();}});
+function endPointer(e){const wasDrag=drag&&drag.id===e.pointerId?drag.moved:false;if(drag&&drag.id===e.pointerId)drag=null;pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!wasDrag&&pointers.size===0){const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left-view.x)/view.zoom,y=(e.clientY-r.top-view.y)/view.zoom,ps=positions();let best=null,dist=Infinity;ps.forEach(p=>{const d=Math.hypot(x-p.x,y-p.y);if(d<dist){dist=d;best=p;}});if(best&&dist<42){selected=best.type;render();}}}
+canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
 $('eventBtn').addEventListener('click',nextDay);$('exploreBtn').addEventListener('click',explore);$('saveBtn').addEventListener('click',()=>save(true));$('resetBtn').addEventListener('click',reset);window.addEventListener('resize',draw);
 state=load();render();requestAnimationFrame(frame);
 })();
