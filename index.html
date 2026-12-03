@@ -1,38 +1,54 @@
 <!doctype html>
 <html lang="uk">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080d1b">
-<title>Frog Swamp — 2D Space Program</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#080d1b">
+  <title>Frog Swamp — Space Empire v0.2</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
-  <header><div class="brand"><span class="logo">🚀</span><div><b>FROG SWAMP</b><small>2D SPACE PROGRAM · v0.1</small></div></div><div id="status">НА СТАРТОВОМУ МАЙДАНЧИКУ</div></header>
-  <main>
-    <canvas id="game"></canvas>
-    <div class="hud">
-      <div class="readout"><span>ВИСОТА</span><b id="alt">0 м</b></div>
-      <div class="readout"><span>ШВИДКІСТЬ</span><b id="vel">0 м/с</b></div>
-      <div class="readout"><span>ПАЛИВО</span><b id="fuel">100%</b><div class="bar"><i id="fuelbar"></i></div></div>
-      <div class="readout"><span>ТЯГА</span><b id="thrust">0%</b></div>
-    </div>
-    <div id="message" class="message"><b>ПЕРШИЙ ЗАПУСК</b><span>Увімкни двигун і спробуй вивести ракету в небо.</span></div>
-    <div class="controls">
-      <div class="steer">
-        <button id="left" aria-label="Нахил вліво">↶</button>
-        <button id="right" aria-label="Нахил вправо">↷</button>
-      </div>
-      <div class="main-controls">
-        <label>ТЯГА <input id="throttle" type="range" min="0" max="100" value="0"></label>
-        <div class="buttons"><button id="launch" class="primary">▶ ЗАПУСК</button><button id="stage">РОЗДІЛИТИ СТУПІНЬ</button><button id="reset">↻ СПОЧАТКУ</button></div>
-      </div>
-    </div>
-    <div class="hint">Порада: утримуй нахил, щоб повертати ракету. На телефоні кнопки працюють дотиком.</div>
+<div id="gameApp">
+  <header class="topbar">
+    <div class="brand"><div class="brandIcon">🐸</div><div><b>FROG SWAMP</b><small>SPACE EMPIRE · v0.2</small></div></div>
+    <div class="topRight"><span id="dayLabel">ДЕНЬ 1</span><button id="saveBtn" class="iconBtn" title="Зберегти">💾</button><button id="resetBtn" class="iconBtn" title="Нова гра">↻</button></div>
+  </header>
+
+  <section class="resourceBar" aria-label="Ресурси">
+    <div class="resource"><span>⚡ ЕНЕРГІЯ</span><b id="energy">120</b></div>
+    <div class="resource"><span>🔩 МЕТАЛ</span><b id="metal">100</b></div>
+    <div class="resource"><span>🍃 ЇЖА</span><b id="food">80</b></div>
+    <div class="resource"><span>🧬 ДАНІ</span><b id="data">0</b></div>
+  </section>
+
+  <main class="layout">
+    <section class="viewPanel panel">
+      <div class="panelHeading"><div><b>ОРБІТАЛЬНИЙ КОРАБЕЛЬ «ЖАБА-1»</b><small id="shipLevel">РІВЕНЬ 1 · 4 МОДУЛІ</small></div><span class="liveTag">● ОРБІТА</span></div>
+      <div class="shipViewport"><canvas id="shipCanvas" aria-label="Вигляд корабля зверху"></canvas><div class="canvasHint">Натисни на модуль, щоб переглянути його</div></div>
+      <div class="shipStats"><div><span>ЕКІПАЖ</span><b id="crewCount">2 / 6</b></div><div><span>ЖИТЛОВІ МІСЦЯ</span><b id="bedsCount">6</b></div><div><span>МІЦНІСТЬ</span><b id="hullCount">100%</b></div></div>
+    </section>
+
+    <aside class="sideColumn">
+      <section class="panel infoPanel"><div class="sectionTitle">📡 ЦЕНТР КЕРУВАННЯ</div><h2 id="eventTitle">Тихий космос</h2><p id="eventText">Після аварії експедиційного корабля ти очолюєш маленький рятувальний корабель. Знайди людей, розширюй базу та побудуй новий дім серед зірок.</p><div class="eventActions"><button id="exploreBtn" class="primaryBtn">🔭 Дослідити сектор</button><button id="eventBtn" class="secondaryBtn">Пропустити час · 1 день</button></div></section>
+      <section class="panel selectedPanel"><div class="sectionTitle">🔎 МОДУЛЬ</div><h3 id="selectedName">Командний місток</h3><p id="selectedDesc">Керує кораблем і дає змогу проводити експедиції.</p><div class="selectedMeta" id="selectedMeta">Основний модуль</div></section>
+      <section class="panel logPanel"><div class="sectionTitle">📜 ЖУРНАЛ ЕКІПАЖУ</div><div id="log" class="logList" aria-live="polite"><p>День 1: експедиція починається.</p></div></section>
+    </aside>
   </main>
-  <footer><span>FROG SWAMP</span><span>Маленький крок до космосу</span></footer>
+
+  <section class="panel buildPanel">
+    <div class="buildHeader"><div><b>РОЗШИРЕННЯ КОРАБЛЯ</b><small>Будуй нові відсіки та розвивай свою космічну базу</small></div><span id="buildHint">Вибери модуль</span></div>
+    <div class="buildGrid">
+      <button class="buildCard" data-module="habitat"><span class="moduleIcon">🛏️</span><b>Житловий блок</b><small>+4 місця для екіпажу</small><em>🔩 35 · ⚡ 15</em></button>
+      <button class="buildCard" data-module="greenhouse"><span class="moduleIcon">🌱</span><b>Оранжерея</b><small>Виробляє їжу щодня</small><em>🔩 30 · ⚡ 20</em></button>
+      <button class="buildCard" data-module="reactor"><span class="moduleIcon">⚡</span><b>Реактор</b><small>Виробляє енергію щодня</small><em>🔩 45 · 🧬 5</em></button>
+      <button class="buildCard" data-module="lab"><span class="moduleIcon">🔬</span><b>Лабораторія</b><small>Вивчає знахідки та прибульців</small><em>🔩 40 · ⚡ 25</em></button>
+      <button class="buildCard" data-module="medbay"><span class="moduleIcon">🩺</span><b>Медблок</b><small>Підтримує здоров'я екіпажу</small><em>🔩 35 · 🍃 10</em></button>
+      <button class="buildCard" data-module="hangar"><span class="moduleIcon">🛸</span><b>Ангар</b><small>Відкриває далекі експедиції</small><em>🔩 55 · ⚡ 30</em></button>
+    </div>
+  </section>
+  <footer><span>FROG SWAMP STUDIOS</span><span>МАЛЕНЬКИЙ КОРАБЕЛЬ · ВЕЛИКИЙ ВСЕСВІТ</span></footer>
 </div>
+<div id="toast" class="toast" role="status"></div>
 <script src="game.js"></script>
 </body>
 </html>

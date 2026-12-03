@@ -1,43 +1,87 @@
 (() => {
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const $=id=>document.getElementById(id);
-let W=0,H=0,dpr=1, last=0, running=false, crashed=false, landed=false;
-let rocket, cameraY=0, stars=[];
-const G=9.81, SCALE=0.095;
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:100},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.5+.3,a:Math.random()*.6+.2}));}
-function reset(){rocket={x:W*.5,y:0,vx:0,vy:0,angle:0,fuel:100,mass:1200,throttle:0,stage:1,engine:true,alt:0};cameraY=0;running=false;crashed=false;landed=false;$('throttle').value=0;$('status').textContent='НА СТАРТОВОМУ МАЙДАНЧИКУ';$('message').innerHTML='<b>ПЕРШИЙ ЗАПУСК</b><span>Увімкни двигун і спробуй вивести ракету в небо.</span>';updateHud();}
-function updateHud(){$('alt').textContent=Math.max(0,Math.round(rocket.alt)).toLocaleString('uk-UA')+' м';$('vel').textContent=Math.round(Math.hypot(rocket.vx,rocket.vy))+' м/с';$('fuel').textContent=Math.round(rocket.fuel)+'%';$('fuelbar').style.width=rocket.fuel+'%';$('thrust').textContent=Math.round(rocket.throttle)+'%';}
-function drawRocket(x,y,a,flame){ctx.save();ctx.translate(x,y);ctx.rotate(a);if(flame){ctx.fillStyle='#ffb34d';ctx.beginPath();ctx.moveTo(-7,18);ctx.lineTo(0,18+12+Math.random()*9);ctx.lineTo(7,18);ctx.fill();ctx.fillStyle='#fff0a5';ctx.beginPath();ctx.moveTo(-3,18);ctx.lineTo(0,25+Math.random()*8);ctx.lineTo(3,18);ctx.fill();}
-ctx.fillStyle='#d9e5f5';ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(8,-12);ctx.lineTo(7,17);ctx.lineTo(-7,17);ctx.lineTo(-8,-12);ctx.closePath();ctx.fill();
-ctx.fillStyle='#e65c65';ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(8,-12);ctx.lineTo(-8,-12);ctx.closePath();ctx.fill();
-ctx.fillStyle='#4d83b8';ctx.fillRect(-5,-7,10,7);ctx.fillStyle='#e65c65';ctx.beginPath();ctx.moveTo(-7,8);ctx.lineTo(-15,19);ctx.lineTo(-7,16);ctx.fill();ctx.beginPath();ctx.moveTo(7,8);ctx.lineTo(15,19);ctx.lineTo(7,16);ctx.fill();ctx.fillStyle='#879bb8';ctx.fillRect(-5,17,10,4);ctx.restore();}
-function draw(){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#071022');sky.addColorStop(.7,'#132e4b');sky.addColorStop(1,'#a6b9bd');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-stars.forEach(s=>{ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y, s.s,s.s);});ctx.globalAlpha=1;
-const groundY=H-65+cameraY;ctx.fillStyle='#243d35';ctx.fillRect(0,groundY,W,H-groundY+100);ctx.fillStyle='#75946a';ctx.fillRect(0,groundY,W,4);
-ctx.fillStyle='#b5c6d4';ctx.fillRect(W*.5-2,groundY-42,4,42);ctx.fillRect(W*.5-26,groundY-7,52,7);
-let ry=groundY-32-rocket.alt*SCALE+cameraY*.0;let rx=rocket.x;
-if(rocket.alt>H*3)ry=H*.55;
-drawRocket(rx,ry,rocket.angle,running&&!crashed&&rocket.throttle>0&&rocket.fuel>0);
-if(rocket.alt>150){ctx.strokeStyle='#b8d9f5';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(rx,ry+25);ctx.lineTo(rx-rocket.vx*1.5,ry+25+Math.min(100,rocket.vy*.25));ctx.stroke();ctx.setLineDash([]);}
-ctx.fillStyle='#d5e2ef';ctx.font='10px system-ui';ctx.fillText('ЗЕМЛЯ · АТМОСФЕРА',12,H-75);
-}
-function step(dt){if(running&&!crashed&&!landed){let t=rocket.throttle/100;let burn=t*dt*(rocket.stage===1?.8:0);rocket.fuel=Math.max(0,rocket.fuel-burn);if(rocket.fuel<=0)rocket.throttle=0;
-let thrust=rocket.engine&&rocket.fuel>0?t*24000:0;let accel=thrust/rocket.mass;
-rocket.vx+=Math.sin(rocket.angle)*accel*dt;rocket.vy+=(-Math.cos(rocket.angle)*accel+G)*dt;
-let drag=Math.max(0,1-Math.hypot(rocket.vx,rocket.vy)*.00035*dt);rocket.vx*=drag;rocket.vy*=drag;
-rocket.x+=rocket.vx*dt;rocket.alt=Math.max(0,rocket.alt-rocket.vy*dt);
-if(rocket.x<18){rocket.x=18;rocket.vx=Math.abs(rocket.vx)*.4}if(rocket.x>W-18){rocket.x=W-18;rocket.vx=-Math.abs(rocket.vx)*.4}
-if(rocket.alt<=0){rocket.alt=0;if(Math.abs(rocket.vy)<12&&Math.abs(rocket.angle)<.25){landed=true;$('status').textContent='ПОСАДКА УСПІШНА';$('message').innerHTML='<b>М’ЯКА ПОСАДКА!</b><span>Чудова робота. Можеш спробувати ще раз.</span>';}else{crashed=true;$('status').textContent='АВАРІЯ';$('message').innerHTML='<b>РАКЕТА ВТРАТИЛА КЕРОВАНІСТЬ</b><span>Спробуй плавніше керувати нахилом і тягою.</span>';}}
-if(rocket.alt>0)$('status').textContent='ПОЛІТ · СТУПІНЬ '+rocket.stage;
-updateHud();}}
-function loop(ts){let dt=Math.min((ts-last)/1000||0,.04);last=ts;step(dt);draw();requestAnimationFrame(loop);}
-function holdButton(id,fn){let el=$(id),active=false;const start=e=>{e.preventDefault();active=true;fn(true)},end=e=>{e.preventDefault();active=false;fn(false)};el.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,end));return()=>active;}
-let l=false,r=false;holdButton('left',v=>l=v);holdButton('right',v=>r=v);
-function steerLoop(){if(running&&!crashed&&!landed){if(l)rocket.angle=Math.max(-1.35,rocket.angle-0.018);if(r)rocket.angle=Math.min(1.35,rocket.angle+0.018);}requestAnimationFrame(steerLoop);}
-$('throttle').addEventListener('input',e=>{rocket.throttle=+e.target.value;updateHud();});
-$('launch').addEventListener('click',()=>{if(!crashed&&!landed){running=true;if(rocket.fuel>0)rocket.throttle=Math.max(rocket.throttle,65);$('throttle').value=rocket.throttle;$('message').innerHTML='<b>ДВИГУН УВІМКНЕНО</b><span>Керуй нахилом і стеж за паливом.</span>';updateHud();}});
-$('stage').addEventListener('click',()=>{if(rocket.stage===1&&rocket.alt>100){rocket.stage=2;rocket.mass=700;rocket.engine=true;rocket.fuel=Math.max(rocket.fuel,45);$('status').textContent='ВІДДІЛЕННЯ СТУПЕНЯ';$('message').innerHTML='<b>СТУПІНЬ ВІДДІЛЕНО</b><span>Друга ступінь готова до роботи.</span>';}});
-$('reset').addEventListener('click',reset);
-window.addEventListener('resize',()=>{resize();reset();});
-resize();reset();requestAnimationFrame(loop);requestAnimationFrame(steerLoop);
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canvas = $('shipCanvas');
+  const ctx = canvas.getContext('2d');
+  const SAVE_KEY = 'frogSwampSpaceEmpireV02';
+  const definitions = {
+    bridge:{name:'Командний місток',desc:'Центр керування кораблем. Тут почалася твоя експедиція.',icon:'🧭',cost:{},beds:0,kind:'bridge'},
+    habitat:{name:'Житловий блок',desc:'Додаткові каюти для людей та гостей з інших світів.',icon:'🛏️',cost:{metal:35,energy:15},beds:4,kind:'habitat'},
+    greenhouse:{name:'Оранжерея',desc:'Вирощує свіжу їжу в контрольованому середовищі.',icon:'🌱',cost:{metal:30,energy:20},food:12,kind:'greenhouse'},
+    reactor:{name:'Реактор',desc:'Допомагає кораблю забезпечувати себе енергією.',icon:'⚡',cost:{metal:45,data:5},energy:18,kind:'reactor'},
+    lab:{name:'Лабораторія',desc:'Досліджує незнайомі форми життя та космічні знахідки.',icon:'🔬',cost:{metal:40,energy:25},data:4,kind:'lab'},
+    medbay:{name:'Медичний блок',desc:'Місце для відпочинку та відновлення здоров’я екіпажу.',icon:'🩺',cost:{metal:35,food:10},heal:1,kind:'medbay'},
+    hangar:{name:'Ангар',desc:'Малий шатл для далеких експедицій та рятувальних місій.',icon:'🛸',cost:{metal:55,energy:30},kind:'hangar'}
+  };
+  const layouts = {
+    bridge:[0,0], habitat:[-1,0], greenhouse:[1,0], reactor:[0,-1], lab:[-1,-1], medbay:[1,-1], hangar:[0,1]
+  };
+  let state;
+  let selected = 'bridge';
+  let toastTimer;
+  const freshState = () => ({day:1,resources:{energy:120,metal:100,food:80,data:0},crew:[{name:'Міра',role:'Капітан',species:'Людина'},{name:'Остап',role:'Інженер',species:'Людина'}],modules:['bridge','habitat','greenhouse','reactor'],hull:100,visitors:0,discovered:0,storyStep:0,log:['День 1: експедиція починається.','Міра та Остап перевірили системи корабля.']});
+  function addLog(message){state.log.unshift(`День ${state.day}: ${message}`);state.log=state.log.slice(0,12);renderLog();}
+  function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);}
+  function moduleCounts(){return state.modules.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{});}
+  function capacity(){return 2+(moduleCounts().habitat||0)*4;}
+  function canAfford(cost){return Object.entries(cost).every(([k,v])=>state.resources[k]>=v);}
+  function pay(cost){Object.entries(cost).forEach(([k,v])=>state.resources[k]-=v);}
+  function renderLog(){$('log').innerHTML=state.log.map(line=>`<p>${escapeHtml(line)}</p>`).join('');}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function render(){
+    $('dayLabel').textContent=`ДЕНЬ ${state.day}`;
+    for(const k of ['energy','metal','food','data'])$(k).textContent=state.resources[k];
+    $('crewCount').textContent=`${state.crew.length} / ${capacity()}`;
+    $('bedsCount').textContent=capacity();
+    $('hullCount').textContent=`${state.hull}%`;
+    $('shipLevel').textContent=`РІВЕНЬ ${1+Math.floor((state.modules.length-4)/3)} · ${state.modules.length} МОДУЛІВ`;
+    $('selectedName').textContent=definitions[selected].name;
+    $('selectedDesc').textContent=definitions[selected].desc;
+    $('selectedMeta').textContent=selected==='bridge'?'Основний модуль':`Побудовано: ${moduleCounts()[selected]||0}`;
+    document.querySelectorAll('.buildCard').forEach(btn=>{const d=definitions[btn.dataset.module];btn.disabled=!canAfford(d.cost);});
+    renderLog();drawShip();
+  }
+  function drawShip(){
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    if(!rect.width||!rect.height)return;
+    canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);
+    let seed=37;const rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+    for(let i=0;i<95;i++){const x=rand()*w,y=rand()*h,r=rand()*1.2+.25;ctx.globalAlpha=.25+rand()*.55;ctx.fillStyle='#d8e8ff';ctx.fillRect(x,y,r,r);}ctx.globalAlpha=1;
+    const cell=Math.min(74,(w-28)/3.6,(h-35)/3.4),cx=w/2,cy=h/2;
+    const coords=state.modules.map((type,index)=>{const base=layouts[type]||[0,0];let duplicate=state.modules.slice(0,index).filter(x=>x===type).length;let dx=base[0],dy=base[1];if(duplicate){const shifts=[[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[0,2]];dx+=shifts[(duplicate-1)%shifts.length][0];dy+=shifts[(duplicate-1)%shifts.length][1];}return {type,x:cx+dx*cell,y:cy+dy*cell};});
+    ctx.strokeStyle='#365579';ctx.lineWidth=4;ctx.lineCap='round';
+    const bridge=coords.find(m=>m.type==='bridge');coords.forEach(m=>{if(m!==bridge){ctx.beginPath();ctx.moveTo(bridge.x,bridge.y);ctx.lineTo(m.x,m.y);ctx.stroke();}});
+    coords.forEach((m,i)=>{
+      const d=definitions[m.type],size=cell*.72,active=selected===m.type;
+      ctx.fillStyle=active?'#244a68':'#142640';ctx.strokeStyle=active?'#8edaff':'#55779d';ctx.lineWidth=active?3:2;
+      roundRect(ctx,m.x-size/2,m.y-size/2,size,size,10);ctx.fill();ctx.stroke();
+      ctx.font=`${Math.floor(cell*.31)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(d.icon,m.x,m.y-3);
+      ctx.font='8px system-ui';ctx.fillStyle='#b9cce4';ctx.fillText(d.name.split(' ')[0],m.x,m.y+size*.31);
+    });
+    ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  }
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function build(type){const d=definitions[type];if(!canAfford(d.cost)){toast('Не вистачає ресурсів для будівництва.');return;}if(state.modules.length>=12){toast('Досягнуто межі модулів першої версії.');return;}pay(d.cost);state.modules.push(type);selected=type;addLog(`збудовано модуль «${d.name}».`);toast(`${d.name} додано до корабля!`);render();save(false);}
+  function nextDay(){state.day++;const counts=moduleCounts();state.resources.energy=Math.min(999,state.resources.energy+8+(counts.reactor||0)*18);state.resources.food=Math.min(999,state.resources.food- Math.min(state.resources.food,Math.max(0,state.crew.length*2))+(counts.greenhouse||0)*12);state.resources.metal=Math.min(999,state.resources.metal+5);state.resources.data=Math.min(999,state.resources.data+(counts.lab||0)*4);
+    if(state.resources.food===0){state.hull=Math.max(55,state.hull-2);addLog('запаси їжі закінчуються. Потрібна оранжерея або нові припаси.');}
+    else addLog('системи корабля завершили щоденний цикл.');
+    render();save(false);
+  }
+  const encounters=[
+    {title:'Сигнал лиха',text:'Малий транспортник дрейфує неподалік. На борту двоє мандрівників просять допомоги.',run:()=>{if(state.crew.length<capacity()){state.crew.push({name:'Лея',role:'Механік',species:'Людина'});state.resources.data+=5;addLog('врятовано Лею — тепер вона допомагатиме екіпажу.');toast('До екіпажу приєдналася Лея!');}else{state.resources.metal+=18;addLog('передали транспортнику припаси, натомість отримали метал.');toast('Отримано 18 металу.');}}},
+    {title:'Гість із Туманності',text:'До корабля наближається невеликий інопланетний човен. Його пілот хоче познайомитися.',run:()=>{if(state.crew.length<capacity()){state.crew.push({name:'Ірі',role:'Дослідник',species:'Ауріанець'});state.resources.data+=8;addLog('Ірі з народу ауріанців приєднався до нашої команди.');toast('Новий прибулець у команді!');}else{state.resources.data+=12;addLog('обмінялися знаннями з ауріанцем.');toast('Отримано 12 даних.');}}},
+    {title:'Старий супутник',text:'Сканери помітили покинутий науковий супутник. Усередині залишилися корисні матеріали.',run:()=>{state.resources.metal+=24;state.resources.data+=6;state.discovered++;addLog('знайдено метал і наукові дані на покинутому супутнику.');toast('Знахідка: +24 металу, +6 даних.');}},
+    {title:'Крижаний астероїд',text:'Поруч пролетів астероїд із замерзлими запасами води та органічних речовин.',run:()=>{state.resources.food+=22;state.resources.metal+=8;addLog('зібрано припаси з крижаного астероїда.');toast('Отримано +22 їжі та +8 металу.');}},
+    {title:'Невідомий сигнал',text:'Лабораторія зафіксувала дивний повторюваний сигнал. Його походження поки невідоме.',run:()=>{state.resources.data+=15;state.discovered++;addLog('записано невідомий сигнал для майбутнього дослідження.');toast('Отримано +15 наукових даних.');}}
+  ];
+  function explore(){if(state.resources.energy<15){toast('Для експедиції потрібно 15 енергії.');return;}if(!state.modules.includes('hangar')){toast('Спочатку побудуй ангар для шатла.');$('eventTitle').textContent='Потрібен ангар';$('eventText').textContent='Побудуй ангар, щоб запускати малі шатли та досліджувати далекі сектори.';return;}state.resources.energy-=15;const e=encounters[Math.floor(Math.random()*encounters.length)];$('eventTitle').textContent=e.title;$('eventText').textContent=e.text;e.run();render();save(false);}
+  function save(show=true){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));if(show)toast('Прогрес збережено на цьому пристрої.');}catch(e){if(show)toast('Не вдалося зберегти прогрес у браузері.');}}
+  function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.resources&&Array.isArray(parsed.modules)&&Array.isArray(parsed.crew))return parsed;}}catch(e){}return freshState();}
+  function reset(){if(!confirm('Почати нову гру? Поточний локальний прогрес буде замінено.'))return;state=freshState();selected='bridge';$('eventTitle').textContent='Тихий космос';$('eventText').textContent='Після аварії експедиційного корабля ти очолюєш маленький рятувальний корабель. Знайди людей, розширюй базу та побудуй новий дім серед зірок.';save(false);render();toast('Нова експедиція почалася!');}
+  document.querySelectorAll('.buildCard').forEach(btn=>btn.addEventListener('click',()=>build(btn.dataset.module)));
+  $('shipCanvas').addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),cell=Math.min(74,(r.width-28)/3.6,(r.height-35)/3.4),cx=r.width/2,cy=r.height/2;let best=null,dist=Infinity;state.modules.forEach(type=>{const p=layouts[type]||[0,0],d=Math.hypot(e.clientX-r.left-(cx+p[0]*cell),e.clientY-r.top-(cy+p[1]*cell));if(d<dist){dist=d;best=type;}});if(best&&dist<cell*.55){selected=best;render();}});
+  $('eventBtn').addEventListener('click',nextDay);$('exploreBtn').addEventListener('click',explore);$('saveBtn').addEventListener('click',()=>save(true));$('resetBtn').addEventListener('click',reset);
+  window.addEventListener('resize',drawShip);
+  state=load();render();
 })();
