@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d1b">
+<title>Frog Swamp — 2D Space Program</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header><div class="brand"><span class="logo">🚀</span><div><b>FROG SWAMP</b><small>2D SPACE PROGRAM · v0.1</small></div></div><div id="status">НА СТАРТОВОМУ МАЙДАНЧИКУ</div></header>
+  <main>
+    <canvas id="game"></canvas>
+    <div class="hud">
+      <div class="readout"><span>ВИСОТА</span><b id="alt">0 м</b></div>
+      <div class="readout"><span>ШВИДКІСТЬ</span><b id="vel">0 м/с</b></div>
+      <div class="readout"><span>ПАЛИВО</span><b id="fuel">100%</b><div class="bar"><i id="fuelbar"></i></div></div>
+      <div class="readout"><span>ТЯГА</span><b id="thrust">0%</b></div>
+    </div>
+    <div id="message" class="message"><b>ПЕРШИЙ ЗАПУСК</b><span>Увімкни двигун і спробуй вивести ракету в небо.</span></div>
+    <div class="controls">
+      <div class="steer">
+        <button id="left" aria-label="Нахил вліво">↶</button>
+        <button id="right" aria-label="Нахил вправо">↷</button>
+      </div>
+      <div class="main-controls">
+        <label>ТЯГА <input id="throttle" type="range" min="0" max="100" value="0"></label>
+        <div class="buttons"><button id="launch" class="primary">▶ ЗАПУСК</button><button id="stage">РОЗДІЛИТИ СТУПІНЬ</button><button id="reset">↻ СПОЧАТКУ</button></div>
+      </div>
+    </div>
+    <div class="hint">Порада: утримуй нахил, щоб повертати ракету. На телефоні кнопки працюють дотиком.</div>
+  </main>
+  <footer><span>FROG SWAMP</span><span>Маленький крок до космосу</span></footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
