@@ -46,8 +46,22 @@ function draw(){
  let seed=37;const rand=()=>((seed=seed*9301+49297)%233280)/233280;
  for(let i=0;i<95;i++){ctx.globalAlpha=.25+rand()*.55;ctx.fillStyle='#d8e8ff';ctx.fillRect(rand()*r.width,rand()*r.height,1,1);}ctx.globalAlpha=1;
  const ps=positions(),cell=Math.min(74,(r.width-28)/3.6,(r.height-35)/3.4),bridge=ps.find(p=>p.type==='bridge');
- ctx.strokeStyle='#365579';ctx.lineWidth=4;ps.forEach(p=>{if(p!==bridge){ctx.beginPath();ctx.moveTo(bridge.x,bridge.y);ctx.lineTo(p.x,p.y);ctx.stroke();}});
- ps.forEach(p=>{const d=defs[p.type],s=cell*.72;ctx.fillStyle=selected===p.type?'#244a68':'#142640';ctx.strokeStyle=selected===p.type?'#8edaff':'#55779d';ctx.lineWidth=selected===p.type?3:2;rr(p.x-s/2,p.y-s/2,s,s,10);ctx.fill();ctx.stroke();ctx.font=Math.floor(cell*.31)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(d.icon,p.x,p.y-3);ctx.font='8px system-ui';ctx.fillStyle='#b9cce4';ctx.fillText(d.name.split(' ')[0],p.x,p.y+s*.31);});
+ // Visible ship hull surrounding the rooms: pointed bow, reinforced sides and engine stern.
+ const minX=Math.min(...ps.map(p=>p.x))-cell*.67,maxX=Math.max(...ps.map(p=>p.x))+cell*.67;
+ const minY=Math.min(...ps.map(p=>p.y))-cell*.72,maxY=Math.max(...ps.map(p=>p.y))+cell*.78;
+ const mid=(minX+maxX)/2,half=(maxX-minX)/2;
+ ctx.save();
+ ctx.shadowColor='#0009';ctx.shadowBlur=18;ctx.fillStyle='#27343b';ctx.strokeStyle='#9aaeb3';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(mid,minY-cell*.55);ctx.lineTo(maxX,minY+cell*.25);ctx.lineTo(maxX+cell*.12,maxY-cell*.25);ctx.lineTo(mid+half*.72,maxY+cell*.48);ctx.lineTo(mid-half*.72,maxY+cell*.48);ctx.lineTo(minX-cell*.12,maxY-cell*.25);ctx.lineTo(minX,minY+cell*.25);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.shadowBlur=0;ctx.strokeStyle='#52656c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mid,minY-cell*.38);ctx.lineTo(maxX-cell*.12,minY+cell*.34);ctx.lineTo(maxX-cell*.22,maxY-cell*.28);ctx.lineTo(mid+half*.64,maxY+cell*.34);ctx.lineTo(mid-half*.64,maxY+cell*.34);ctx.lineTo(minX+cell*.22,maxY-cell*.28);ctx.lineTo(minX+cell*.12,minY+cell*.34);ctx.closePath();ctx.stroke();
+ // Engine block at the stern and navigation lights.
+ ctx.fillStyle='#52636a';rr(mid-cell*.32,maxY+cell*.18,cell*.64,cell*.34,7);ctx.fill();
+ ctx.fillStyle='#7bcfff';ctx.fillRect(mid-cell*.19,maxY+cell*.34,cell*.38,4);
+ ctx.fillStyle='#d4e7f0';ps.forEach(p=>{ctx.beginPath();ctx.arc(p.x-cell*.34,p.y-cell*.31,2.2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(p.x+cell*.34,p.y-cell*.31,2.2,0,Math.PI*2);ctx.fill();});
+ ctx.restore();
+ ctx.strokeStyle='#82949a';ctx.lineWidth=7;ps.forEach(p=>{if(p!==bridge){ctx.beginPath();ctx.moveTo(bridge.x,bridge.y);ctx.lineTo(p.x,p.y);ctx.stroke();}});
+ ctx.strokeStyle='#34474f';ctx.lineWidth=3;ps.forEach(p=>{if(p!==bridge){ctx.beginPath();ctx.moveTo(bridge.x,bridge.y);ctx.lineTo(p.x,p.y);ctx.stroke();}});
+ ps.forEach(p=>{const d=defs[p.type],s=cell*.72;ctx.fillStyle=selected===p.type?'#526b70':'#35454b';ctx.strokeStyle=selected===p.type?'#d4e7dc':'#9aadb0';ctx.lineWidth=selected===p.type?3:2;rr(p.x-s/2,p.y-s/2,s,s,5);ctx.fill();ctx.stroke();ctx.font=Math.floor(cell*.31)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(d.icon,p.x,p.y-3);ctx.font='8px system-ui';ctx.fillStyle='#e0e5df';ctx.fillText(d.name.split(' ')[0],p.x,p.y+s*.31);});
  state.crew.forEach((c,i)=>{const a=ps.find(p=>p.type===c.room)||bridge,b=ps.find(p=>p.type===c.target)||a;const t=Math.min(1,c.walk||0),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t+Math.sin(elapsed*5+i)*2;ctx.beginPath();ctx.fillStyle=c.species==='Людина'?'#76d9ff':'#b5a0ff';ctx.arc(x+(i%2?10:-10),y-27,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#07101e';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.fillText(c.name,x+(i%2?10:-10),y-39);});
  ctx.textAlign='left';ctx.textBaseline='alphabetic';
 }
