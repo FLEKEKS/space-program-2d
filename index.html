@@ -22,7 +22,7 @@
   <main class="layout">
     <section class="viewPanel panel" id="shipPanel">
       <div class="panelHeading"><div><b>ОРБІТАЛЬНИЙ КОРАБЕЛЬ «ЖАБА-1»</b><small id="shipLevel">РІВЕНЬ 1 · 4 МОДУЛІ</small></div><span class="liveTag">● ОРБІТА</span></div>
-      <div class="shipViewport"><canvas id="shipCanvas" aria-label="Вигляд корабля зверху"></canvas><div class="canvasHint">Екіпаж самостійно працює та переходить між відсіками</div></div>
+      <div class="shipViewport"><div class="mapControls" aria-label="Керування картою"><button id="zoomIn" title="Збільшити">＋</button><button id="zoomOut" title="Зменшити">−</button><button id="centerView" title="Центрувати">◎</button><span>Перетягуй карту · щипок для масштабу</span></div><canvas id="shipCanvas" aria-label="Вигляд корабля зверху"></canvas><div class="canvasHint">Екіпаж самостійно працює та переходить між відсіками</div></div>
       <div class="shipStats"><div><span>ЕКІПАЖ</span><b id="crewCount">2 / 6</b></div><div><span>ЖИТЛОВІ МІСЦЯ</span><b id="bedsCount">6</b></div><div><span>МІЦНІСТЬ</span><b id="hullCount">100%</b></div></div>
     </section>
     <aside class="sideColumn">
